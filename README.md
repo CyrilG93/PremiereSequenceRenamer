@@ -8,7 +8,8 @@ CEP Extension for Adobe Premiere Pro 25.5+ that automatically renames template s
 - ✅ **Manual mode**: Button to trigger renaming at any time
 - ✅ **Preferences saved**: Toggle state is remembered
 - ✅ **Mac & Windows compatible**: Automatic handling of `/` and `\` paths
-- ✅ **Modern interface**: Dark design adapted to Premiere Pro
+- ✅ **Premiere theme colors**: Panel colors follow the current Premiere Pro appearance
+- ✅ **Version shortcut**: Click the version badge to open the Sequence Renamer product page
 
 ## 🎯 How it works
 

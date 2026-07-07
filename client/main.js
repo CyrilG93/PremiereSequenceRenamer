@@ -25,7 +25,10 @@ var DEFAULT_LANGUAGE = "en";  // English by default
 
 // UPDATE SYSTEM CONSTANTS
 const GITHUB_REPO = 'CyrilG93/PremiereSequenceRenamer';
-let CURRENT_VERSION = '1.0.3';
+const PRODUCT_PAGE_URL = 'https://www.cyrilplugin.com/sequence-renamer';
+const CEP_THEME_COLOR_CHANGED_EVENT = 'com.adobe.csxs.events.ThemeColorChanged';
+let CURRENT_VERSION = '1.0.4';
+let premiereThemeListenerBound = false;
 
 // Current translations
 var translations = {};
@@ -35,6 +38,135 @@ var currentLang = DEFAULT_LANGUAGE;
 var monitorInterval = null;
 var MONITOR_INTERVAL_MS = 2500;  // Check every 2.5 seconds (lightweight)
 var lastSequenceCount = -1;      // Cache to avoid unnecessary work
+
+// Clamp Adobe CEP RGB values before using them in CSS variables.
+function clampColorChannel(value) {
+    return Math.max(0, Math.min(255, Math.round(Number(value) || 0)));
+}
+
+// Read a CEP UIColor object in both direct and nested `.color` shapes.
+function normalizeCepColor(color) {
+    var source = color && color.color ? color.color : color;
+    if (!source) {
+        return { red: 45, green: 45, blue: 45 };
+    }
+    return {
+        red: clampColorChannel(source.red),
+        green: clampColorChannel(source.green),
+        blue: clampColorChannel(source.blue)
+    };
+}
+
+// Convert an RGB object to a CSS rgb() string.
+function colorToRgb(color) {
+    return 'rgb(' + color.red + ', ' + color.green + ', ' + color.blue + ')';
+}
+
+// Lighten or darken a color while preserving the host theme direction.
+function shiftColor(color, amount) {
+    var factor = Math.abs(amount);
+    return {
+        red: clampColorChannel(amount >= 0 ? color.red + (255 - color.red) * factor : color.red * (1 - factor)),
+        green: clampColorChannel(amount >= 0 ? color.green + (255 - color.green) * factor : color.green * (1 - factor)),
+        blue: clampColorChannel(amount >= 0 ? color.blue + (255 - color.blue) * factor : color.blue * (1 - factor))
+    };
+}
+
+// Estimate brightness to choose readable text colors for dark and light Premiere themes.
+function colorLuminance(color) {
+    return (0.2126 * color.red + 0.7152 * color.green + 0.0722 * color.blue) / 255;
+}
+
+// Read Premiere's current panel background color from CEP.
+function getPremierePanelColor() {
+    try {
+        if (window.__adobe_cep__ && typeof window.__adobe_cep__.getHostEnvironment === 'function') {
+            var hostEnvironment = JSON.parse(window.__adobe_cep__.getHostEnvironment());
+            if (hostEnvironment && hostEnvironment.appSkinInfo && hostEnvironment.appSkinInfo.panelBackgroundColor) {
+                return normalizeCepColor(hostEnvironment.appSkinInfo.panelBackgroundColor);
+            }
+        }
+    } catch (e) {
+        console.error('Error reading Premiere theme:', e);
+    }
+    return normalizeCepColor(null);
+}
+
+// Publish Premiere theme colors as CSS variables consumed by the panel styles.
+function applyPremierePanelTheme() {
+    var background = getPremierePanelColor();
+    var isLightTheme = colorLuminance(background) > 0.55;
+    var surface = shiftColor(background, isLightTheme ? -0.06 : 0.10);
+    var input = shiftColor(background, isLightTheme ? 0.05 : -0.08);
+    var hover = shiftColor(background, isLightTheme ? -0.10 : 0.18);
+    var border = shiftColor(background, isLightTheme ? -0.22 : 0.26);
+    var textPrimary = isLightTheme ? { red: 28, green: 28, blue: 28 } : { red: 232, green: 232, blue: 232 };
+    var textMuted = isLightTheme ? { red: 86, green: 86, blue: 86 } : { red: 170, green: 170, blue: 170 };
+    var accent = isLightTheme ? { red: 0, green: 105, blue: 210 } : { red: 74, green: 158, blue: 255 };
+    var accentHover = shiftColor(accent, isLightTheme ? -0.15 : 0.12);
+    var root = document.documentElement;
+
+    root.setAttribute('data-premiere-theme', isLightTheme ? 'light' : 'dark');
+    root.style.setProperty('--panel-bg', colorToRgb(background));
+    root.style.setProperty('--panel-surface', colorToRgb(surface));
+    root.style.setProperty('--panel-input', colorToRgb(input));
+    root.style.setProperty('--panel-hover', colorToRgb(hover));
+    root.style.setProperty('--panel-border', colorToRgb(border));
+    root.style.setProperty('--panel-text', colorToRgb(textPrimary));
+    root.style.setProperty('--panel-text-muted', colorToRgb(textMuted));
+    root.style.setProperty('--panel-placeholder', colorToRgb(shiftColor(textMuted, isLightTheme ? 0.18 : -0.12)));
+    root.style.setProperty('--panel-accent', colorToRgb(accent));
+    root.style.setProperty('--panel-accent-hover', colorToRgb(accentHover));
+    root.style.setProperty('--panel-accent-shadow', 'rgba(' + accent.red + ', ' + accent.green + ', ' + accent.blue + ', 0.28)');
+    root.style.setProperty('--panel-button-text', isLightTheme ? '#ffffff' : '#ffffff');
+}
+
+// Keep the panel synced when the user changes Premiere's appearance while the CEP panel is open.
+function bindPremiereThemeListener() {
+    if (premiereThemeListenerBound || !csInterface || typeof csInterface.addEventListener !== 'function') {
+        return;
+    }
+    premiereThemeListenerBound = true;
+    csInterface.addEventListener(CEP_THEME_COLOR_CHANGED_EVENT, applyPremierePanelTheme);
+}
+
+// Open public product and update links through CEP, with a browser fallback for local testing.
+function openExternalUrl(url) {
+    try {
+        if (csInterface && typeof csInterface.openURLInDefaultBrowser === 'function') {
+            csInterface.openURLInDefaultBrowser(url);
+            return;
+        }
+    } catch (e) {
+        console.error('Error opening external URL:', e);
+    }
+
+    try {
+        var popup = window.open(url, '_blank');
+        if (!popup) {
+            window.location.href = url;
+        }
+    } catch (fallbackError) {
+        console.error('Browser fallback failed:', fallbackError);
+    }
+}
+
+// Make the version badge usable by mouse and keyboard without changing the compact layout.
+function bindVersionBadgeLink(versionBadge, localVersion) {
+    versionBadge.setAttribute('role', 'button');
+    versionBadge.setAttribute('tabindex', '0');
+    versionBadge.setAttribute('title', 'Open Sequence Renamer page');
+    versionBadge.setAttribute('aria-label', 'Open Sequence Renamer page for version ' + localVersion);
+    versionBadge.onclick = function () {
+        openExternalUrl(PRODUCT_PAGE_URL);
+    };
+    versionBadge.onkeydown = function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openExternalUrl(PRODUCT_PAGE_URL);
+        }
+    };
+}
 
 /**
  * Compare two semantic versions
@@ -160,8 +292,7 @@ function showUpdateBanner(downloadUrl) {
         banner.style.display = 'block';
         banner.textContent = t('updateAvailable'); // Use translation
         banner.onclick = function () {
-            const cs = new CSInterface();
-            cs.openURLInDefaultBrowser(downloadUrl);
+            openExternalUrl(downloadUrl);
         };
     }
 }
@@ -170,6 +301,9 @@ function showUpdateBanner(downloadUrl) {
  * Initialize extension
  */
 function init() {
+    applyPremierePanelTheme();
+    bindPremiereThemeListener();
+
     // Get DOM elements
     autoRenameToggle = document.getElementById('autoRenameToggle');
     renameBtn = document.getElementById('renameBtn');
@@ -182,6 +316,7 @@ function init() {
     const versionInfo = document.getElementById('versionInfo');
     if (versionInfo) {
         versionInfo.textContent = 'v' + CURRENT_VERSION;
+        bindVersionBadgeLink(versionInfo, CURRENT_VERSION);
     }
 
     // Check for updates

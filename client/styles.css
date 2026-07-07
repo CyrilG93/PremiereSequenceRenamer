@@ -4,10 +4,25 @@
     box-sizing: border-box;
 }
 
+:root {
+    --panel-bg: #2d2d2d;
+    --panel-surface: #383838;
+    --panel-input: #272727;
+    --panel-hover: #454545;
+    --panel-border: #555555;
+    --panel-text: #e0e0e0;
+    --panel-text-muted: #aaaaaa;
+    --panel-placeholder: #777777;
+    --panel-accent: #0d7aff;
+    --panel-accent-hover: #0a5fc9;
+    --panel-accent-shadow: rgba(13, 122, 255, 0.28);
+    --panel-button-text: #ffffff;
+}
+
 body {
     font-family: 'Adobe Clean', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #2d2d2d;
-    color: #e0e0e0;
+    background-color: var(--panel-bg);
+    color: var(--panel-text);
     padding: 8px;
     overflow-x: hidden;
 }
@@ -59,7 +74,7 @@ body {
 
 .toggle-text {
     font-size: 0px;
-    color: #e0e0e0;
+    color: var(--panel-text);
     white-space: nowrap;
 }
 
@@ -83,7 +98,7 @@ body {
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: #555;
+    background-color: var(--panel-border);
     transition: 0.3s;
     border-radius: 20px;
 }
@@ -101,7 +116,7 @@ body {
 }
 
 input:checked+.slider {
-    background-color: #0d7aff;
+    background-color: var(--panel-accent);
 }
 
 input:checked+.slider:before {
@@ -111,8 +126,8 @@ input:checked+.slider:before {
 .rename-button {
     flex: 1;
     padding: 6px 10px;
-    background: linear-gradient(135deg, #0d7aff 0%, #0a5fc9 100%);
-    color: white;
+    background: linear-gradient(135deg, var(--panel-accent) 0%, var(--panel-accent-hover) 100%);
+    color: var(--panel-button-text);
     border: none;
     border-radius: 4px;
     font-size: 12px;
@@ -128,14 +143,14 @@ input:checked+.slider:before {
 }
 
 .rename-button:hover {
-    background: linear-gradient(135deg, #0a5fc9 0%, #084a9e 100%);
+    background: linear-gradient(135deg, var(--panel-accent-hover) 0%, var(--panel-accent) 100%);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(13, 122, 255, 0.3);
+    box-shadow: 0 4px 12px var(--panel-accent-shadow);
 }
 
 .rename-button:active {
     transform: translateY(0);
-    box-shadow: 0 2px 6px rgba(13, 122, 255, 0.2);
+    box-shadow: 0 2px 6px var(--panel-accent-shadow);
 }
 
 .rename-button svg {
@@ -198,10 +213,10 @@ input:checked+.slider:before {
 
     .lang-select {
         padding: 4px 8px;
-        background-color: #383838;
-        border: 1px solid #555;
+        background-color: var(--panel-surface);
+        border: 1px solid var(--panel-border);
         border-radius: 4px;
-        color: #e0e0e0;
+        color: var(--panel-text);
         font-size: 16px;
         cursor: pointer;
         appearance: none;
@@ -211,12 +226,12 @@ input:checked+.slider:before {
 
     .lang-select:focus {
         outline: none;
-        border-color: #0d7aff;
+        border-color: var(--panel-accent);
     }
 
     .lang-select option {
-        background-color: #2d2d2d;
-        color: #e0e0e0;
+        background-color: var(--panel-bg);
+        color: var(--panel-text);
         font-size: 16px;
     }
 
@@ -224,7 +239,7 @@ input:checked+.slider:before {
         display: block !important;
         font-size: 18px;
         font-weight: 600;
-        color: #ffffff;
+        color: var(--panel-text);
         text-align: center;
         margin: 0 0 4px 0;
         padding-right: 40px;
@@ -248,7 +263,7 @@ input:checked+.slider:before {
     .toggle-container {
         width: 100%;
         padding: 12px;
-        background-color: #383838;
+        background-color: var(--panel-surface);
         border-radius: 6px;
     }
 
@@ -284,7 +299,7 @@ input:checked+.slider:before {
     /* Settings section styles - visible in normal mode */
     .settings-section {
         display: block;
-        background-color: #383838;
+        background-color: var(--panel-surface);
         border-radius: 6px;
         padding: 12px;
     }
@@ -302,27 +317,27 @@ input:checked+.slider:before {
 
     .setting-row label {
         font-size: 12px;
-        color: #aaa;
+        color: var(--panel-text-muted);
     }
 
     .setting-row input[type="text"] {
         width: 100%;
         padding: 8px 10px;
-        background-color: #2d2d2d;
-        border: 1px solid #555;
+        background-color: var(--panel-input);
+        border: 1px solid var(--panel-border);
         border-radius: 4px;
-        color: #e0e0e0;
+        color: var(--panel-text);
         font-size: 13px;
         font-family: inherit;
     }
 
     .setting-row input[type="text"]:focus {
         outline: none;
-        border-color: #0d7aff;
+        border-color: var(--panel-accent);
     }
 
     .setting-row input[type="text"]::placeholder {
-        color: #777;
+        color: var(--panel-placeholder);
     }
 
     .depth-input-container {
@@ -334,10 +349,10 @@ input:checked+.slider:before {
     .setting-row input[type="number"] {
         width: 60px;
         padding: 8px 10px;
-        background-color: #2d2d2d;
-        border: 1px solid #555;
+        background-color: var(--panel-input);
+        border: 1px solid var(--panel-border);
         border-radius: 4px;
-        color: #e0e0e0;
+        color: var(--panel-text);
         font-size: 13px;
         font-family: inherit;
         text-align: center;
@@ -345,12 +360,12 @@ input:checked+.slider:before {
 
     .setting-row input[type="number"]:focus {
         outline: none;
-        border-color: #0d7aff;
+        border-color: var(--panel-accent);
     }
 
     .depth-hint {
         font-size: 11px;
-        color: #888;
+        color: var(--panel-text-muted);
     }
 
     .status-message {
@@ -403,11 +418,19 @@ input:checked+.slider:before {
 /* Version Badge - Global Styles */
 .version-badge {
     font-size: 10px;
-    color: #888;
+    color: var(--panel-text-muted);
     background-color: transparent;
     padding: 1px 4px;
     border-radius: 4px;
-    border: 1px solid #555;
+    border: 1px solid var(--panel-border);
     vertical-align: middle;
     font-weight: normal;
+    cursor: pointer;
+}
+
+.version-badge:hover,
+.version-badge:focus {
+    border-color: var(--panel-accent);
+    color: var(--panel-text);
+    outline: none;
 }
