@@ -120,6 +120,7 @@ To modify the extension:
 3. Check the debug console: `http://localhost:8088` in Chrome
 
 ## Changelog
+1.0.5 - 2026-07-23 - Windows installation now works without administrator rights and reports installation errors clearly.
 1.0.3 - Added update system implementation.
 1.0.2 - Added persistent settings that survive Premiere Pro version upgrades.
 1.0.1 - Added SequenceRenamer_ prefixes to ExtendScript functions to prevent conflicts with other extensions.
