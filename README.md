@@ -42,12 +42,14 @@ The sequence will be renamed to: **"12 01 Project Name"**
      ```
 
 ### Windows
-1. Copy the `PremiereSequenceRenamer` folder to:
+1. Run `install_windows.bat`. It installs the extension for the current Windows user and does not require administrator rights.
+
+2. To install manually, copy the `PremiereSequenceRenamer` folder to:
    ```
-   C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\
+   %APPDATA%\Adobe\CEP\extensions\
    ```
 
-2. Enable debug mode:
+3. Enable debug mode:
    - Open Registry Editor (regedit)
    - Navigate to: `HKEY_CURRENT_USER\Software\Adobe\CSXS.11`
    - Create a new `String` key named `PlayerDebugMode` with value `1`
