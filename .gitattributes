@@ -1,0 +1,2 @@
+# Keep macOS installer scripts compatible with Bash when a release ZIP is built on Windows.
+*.sh text eol=lf

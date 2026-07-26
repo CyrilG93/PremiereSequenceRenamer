@@ -27,7 +27,7 @@ var DEFAULT_LANGUAGE = "en";  // English by default
 const GITHUB_REPO = 'CyrilG93/PremiereSequenceRenamer';
 const PRODUCT_PAGE_URL = 'https://www.cyrilplugin.com/sequence-renamer';
 const CEP_THEME_COLOR_CHANGED_EVENT = 'com.adobe.csxs.events.ThemeColorChanged';
-let CURRENT_VERSION = '1.0.5';
+let CURRENT_VERSION = '1.0.6';
 let premiereThemeListenerBound = false;
 
 // Current translations
