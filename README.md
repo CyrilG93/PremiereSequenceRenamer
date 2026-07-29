@@ -120,8 +120,7 @@ To modify the extension:
 3. Check the debug console: `http://localhost:8088` in Chrome
 
 ## Changelog
-1.0.6 - 2026-07-26 - Fixed the macOS installer so it installs reliably from the Cyril Plugin Manager.
-1.0.5 - 2026-07-23 - Windows installation now works without administrator rights and reports installation errors clearly.
+1.0.6 - 2026-07-26 - The panel now follows Premiere Pro's interface colors. Windows installation works without administrator rights and reports errors clearly. Fixed macOS installer line endings for reliable installation.
 1.0.3 - Added update system implementation.
 1.0.2 - Added persistent settings that survive Premiere Pro version upgrades.
 1.0.1 - Added SequenceRenamer_ prefixes to ExtendScript functions to prevent conflicts with other extensions.
