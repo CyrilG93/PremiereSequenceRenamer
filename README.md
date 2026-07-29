@@ -113,7 +113,7 @@ If your structure is different, modify the logic in `extractParentFolderName()` 
 - Compatible with Premiere Pro 25.5 and later versions
 
 ## Changelog
-1.0.6 - 2026-07-26 - The panel now follows Premiere Pro's interface colors. Windows installation works without administrator rights and reports errors clearly. Fixed macOS installer line endings for reliable installation.
-1.0.3 - Added update system implementation.
-1.0.2 - Added persistent settings that survive Premiere Pro version upgrades.
-1.0.1 - Added SequenceRenamer_ prefixes to ExtendScript functions to prevent conflicts with other extensions.
+- 1.0.6 - 2026-07-26 - The panel now follows Premiere Pro's interface colors. Windows installation works without administrator rights and reports errors clearly. Fixed macOS installer line endings for reliable installation.
+- 1.0.3 - Added update system implementation.
+- 1.0.2 - Added persistent settings that survive Premiere Pro version upgrades.
+- 1.0.1 - Added SequenceRenamer_ prefixes to ExtendScript functions to prevent conflicts with other extensions.
