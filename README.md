@@ -112,13 +112,6 @@ If your structure is different, modify the logic in `extractParentFolderName()` 
 - Renaming is instant and cannot be undone (use Ctrl+Z in Premiere)
 - Compatible with Premiere Pro 25.5 and later versions
 
-## 👨‍💻 Development
-
-To modify the extension:
-1. Edit files in the installation folder
-2. Reload the extension in Premiere Pro (close and reopen the panel)
-3. Check the debug console: `http://localhost:8088` in Chrome
-
 ## Changelog
 1.0.6 - 2026-07-26 - The panel now follows Premiere Pro's interface colors. Windows installation works without administrator rights and reports errors clearly. Fixed macOS installer line endings for reliable installation.
 1.0.3 - Added update system implementation.
