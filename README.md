@@ -112,6 +112,17 @@ If your structure is different, modify the logic in `extractParentFolderName()` 
 - Renaming is instant and cannot be undone (use Ctrl+Z in Premiere)
 - Compatible with Premiere Pro 25.5 and later versions
 
+## Licence
+
+Copyright © 2026 CyrilPlugin. All rights reserved.
+
+This plugin is proprietary software. Authorised users may use it for personal
+and commercial projects, including paid client work. Sharing, redistributing,
+reselling or publishing renamed or modified copies requires prior written
+permission, subject to mandatory legal rights. These restrictions do not apply
+to your own creative output. Third-party components keep their own licences.
+See [LICENSE.txt](LICENSE.txt) for the full terms in English and French.
+
 ## Changelog
 - 1.0.6 - 2026-07-26 - The panel now follows Premiere Pro's interface colors. Windows installation works without administrator rights and reports errors clearly. Fixed macOS installer line endings for reliable installation.
 - 1.0.3 - Added update system implementation.
