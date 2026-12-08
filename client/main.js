@@ -13,6 +13,7 @@ var renameBtn;
 var statusMessage;
 var templateNameInput;
 var folderDepthInput;
+var partialMatchToggle;
 var languageSelect;
 
 // Settings key for localStorage
@@ -27,7 +28,7 @@ var DEFAULT_LANGUAGE = "en";  // English by default
 const GITHUB_REPO = 'CyrilG93/PremiereSequenceRenamer';
 const PRODUCT_PAGE_URL = 'https://www.cyrilplugin.com/sequence-renamer';
 const CEP_THEME_COLOR_CHANGED_EVENT = 'com.adobe.csxs.events.ThemeColorChanged';
-let CURRENT_VERSION = '1.0.6';
+let CURRENT_VERSION = '1.0.7';
 let premiereThemeListenerBound = false;
 
 // Current translations
@@ -310,6 +311,7 @@ function init() {
     statusMessage = document.getElementById('statusMessage');
     templateNameInput = document.getElementById('templateName');
     folderDepthInput = document.getElementById('folderDepth');
+    partialMatchToggle = document.getElementById('partialMatchToggle');
     languageSelect = document.getElementById('languageSelect');
 
     // Set Version in Settings
@@ -342,6 +344,11 @@ function init() {
             folderDepthInput.addEventListener('change', saveSettings);
             folderDepthInput.addEventListener('blur', saveSettings);
         }
+        // Recheck matching sequences when the matching mode changes.
+        partialMatchToggle.addEventListener('change', function () {
+            saveSettings();
+            if (autoRenameToggle.checked) startMonitoring();
+        });
         if (languageSelect) {
             languageSelect.addEventListener('change', onLanguageChange);
         }
@@ -409,7 +416,7 @@ function checkForTemplateSequence() {
             lastSequenceCount = currentCount;
 
             // Check if template sequence exists
-            var checkScript = 'SequenceRenamer_findSequenceByName("' + settings.templateName.replace(/"/g, '\\"') + '") !== null';
+            var checkScript = 'SequenceRenamer_findSequenceByName(' + JSON.stringify(settings.templateName) + ', ' + settings.partialMatch + ') !== null';
             csInterface.evalScript(checkScript, function (result) {
                 if (result === 'true') {
                     // Template sequence found - rename it silently
@@ -592,6 +599,7 @@ function loadSettings() {
 
         if (parsed) {
             autoRenameToggle.checked = parsed.autoRename || false;
+            partialMatchToggle.checked = parsed.partialMatch === true;
 
             if (templateNameInput) {
                 templateNameInput.value = parsed.templateName !== undefined ? parsed.templateName : DEFAULT_TEMPLATE_NAME;
@@ -606,6 +614,7 @@ function loadSettings() {
             if (migrated) {
                 var settingsToSave = {
                     autoRename: parsed.autoRename,
+                    partialMatch: parsed.partialMatch === true,
                     templateName: parsed.templateName,
                     folderDepth: parsed.folderDepth,
                     language: currentLang
@@ -625,6 +634,7 @@ function loadSettings() {
             // Save defaults to file
             var defaultSettings = {
                 autoRename: false,
+                partialMatch: false,
                 templateName: DEFAULT_TEMPLATE_NAME,
                 folderDepth: DEFAULT_FOLDER_DEPTH,
                 language: currentLang
@@ -649,6 +659,7 @@ function saveSettings() {
     try {
         var settings = {
             autoRename: autoRenameToggle.checked,
+            partialMatch: partialMatchToggle.checked,
             templateName: templateNameInput ? templateNameInput.value : DEFAULT_TEMPLATE_NAME,
             folderDepth: folderDepthInput ? parseInt(folderDepthInput.value, 10) : DEFAULT_FOLDER_DEPTH,
             language: currentLang
@@ -668,6 +679,7 @@ function saveSettings() {
  */
 function getCurrentSettings() {
     return {
+        partialMatch: partialMatchToggle.checked,
         templateName: templateNameInput ? templateNameInput.value : DEFAULT_TEMPLATE_NAME,
         folderDepth: folderDepthInput ? parseInt(folderDepthInput.value, 10) : DEFAULT_FOLDER_DEPTH
     };
@@ -721,9 +733,8 @@ function executeRename(isAutoMode) {
     }
 
     // Build script call with parameters
-    var scriptCall = 'SequenceRenamer_renameSequence("' +
-        settings.templateName.replace(/"/g, '\\"') + '", ' +
-        settings.folderDepth + ')';
+    var scriptCall = 'SequenceRenamer_renameSequence(' +
+        JSON.stringify(settings.templateName) + ', ' + settings.folderDepth + ', ' + settings.partialMatch + ')';
 
     // Call ExtendScript function with parameters
     csInterface.evalScript(scriptCall, function (result) {
@@ -738,7 +749,7 @@ function executeRename(isAutoMode) {
             var response = JSON.parse(result);
 
             if (response.success) {
-                showStatus('✓ ' + t('messages.renamed') + ' "' + response.newName + '"', 'success');
+                showStatus('✓ ' + (response.count > 1 ? response.count + ' ' + t('messages.renamedCount') : t('messages.renamed') + ' "' + response.newName + '"'), 'success');
             } else {
                 // Only show error if not in auto mode
                 if (!isAutoMode) {

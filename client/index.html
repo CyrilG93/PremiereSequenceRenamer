@@ -58,6 +58,10 @@
                 <input type="text" id="templateName" data-i18n-placeholder="settings.templatePlaceholder"
                     placeholder="Enter sequence name...">
             </div>
+            <!-- Keep exact matching as the default until partial replacement is enabled. -->
+            <div class="setting-row">
+                <label for="partialMatchToggle"><input type="checkbox" id="partialMatchToggle"> <span data-i18n="settings.partialMatch">Replace part of sequence names</span></label>
+            </div>
             <div class="setting-row">
                 <label for="folderDepth" data-i18n="settings.folderDepth">Folders to go up:</label>
                 <div class="depth-input-container">

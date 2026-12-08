@@ -11,13 +11,15 @@
         "templatePlaceholder": "Entrez le nom de la séquence...",
         "folderDepth": "Dossiers à remonter :",
         "folderDepthHint": "0 = dossier du projet",
-        "language": "Langue :"
+        "language": "Langue :",
+        "partialMatch": "Remplacer une partie du nom des séquences"
     },
     "messages": {
         "autoEnabled": "Mode automatique activé",
         "autoDisabled": "Mode automatique désactivé",
         "renamed": "Séquence renommée :",
-        "error": "Erreur :"
+        "error": "Erreur :",
+        "renamedCount": "séquences renommées"
     },
     "errors": {
         "noProject": "Aucun projet ouvert",

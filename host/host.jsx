@@ -3,7 +3,7 @@
  * This script runs in the ExtendScript context and has access to Premiere Pro API
  * 
  * @author AVSupport
- * @version 1.0.6
+ * @version 1.0.7
  */
 
 /**
@@ -12,7 +12,7 @@
  * @param {number} folderDepth - Number of folders to go up from project file (0 = same folder, 1 = parent, etc.)
  * @returns {string} JSON string with success status and message
  */
-function SequenceRenamer_renameSequence(templateName, folderDepth) {
+function SequenceRenamer_renameSequence(templateName, folderDepth, partialMatch) {
     try {
         // Validate template name
         if (!templateName || templateName === "") {
@@ -54,24 +54,30 @@ function SequenceRenamer_renameSequence(templateName, folderDepth) {
             });
         }
 
-        // Find the template sequence
-        var targetSequence = SequenceRenamer_findSequenceByName(templateName);
-
-        if (!targetSequence) {
-            return JSON.stringify({
-                success: false,
-                error: "Sequence '" + templateName + "' not found"
-            });
+        // Rename every matching sequence, preserving text around the first literal match.
+        var renamedCount = 0;
+        var lastName = "";
+        var sequences = app.project.sequences;
+        for (var i = 0; i < sequences.numSequences; i++) {
+            var sequence = sequences[i];
+            var oldName = sequence.name;
+            var position = oldName.indexOf(templateName);
+            if (partialMatch ? position !== -1 : oldName === templateName) {
+                var newName = partialMatch
+                    ? oldName.substring(0, position) + parentFolderName + oldName.substring(position + templateName.length)
+                    : parentFolderName;
+                if (newName !== oldName) {
+                    sequence.name = newName;
+                    lastName = newName;
+                    renamedCount++;
+                }
+            }
         }
 
-        // Rename the sequence
-        targetSequence.name = parentFolderName;
-
-        return JSON.stringify({
-            success: true,
-            newName: parentFolderName,
-            message: "Sequence renamed successfully"
-        });
+        if (!renamedCount) {
+            return JSON.stringify({ success: false, error: "Sequence '" + templateName + "' not found or already renamed" });
+        }
+        return JSON.stringify({ success: true, newName: lastName, count: renamedCount });
 
     } catch (e) {
         return JSON.stringify({
@@ -134,13 +140,13 @@ function SequenceRenamer_extractParentFolderName(projectPath, folderDepth) {
  * @param {string} sequenceName - Name of the sequence to find
  * @returns {Sequence} Sequence object or null
  */
-function SequenceRenamer_findSequenceByName(sequenceName) {
+function SequenceRenamer_findSequenceByName(sequenceName, partialMatch) {
     try {
         var numSequences = app.project.sequences.numSequences;
 
         for (var i = 0; i < numSequences; i++) {
             var sequence = app.project.sequences[i];
-            if (sequence.name === sequenceName) {
+            if (partialMatch ? sequence.name.indexOf(sequenceName) !== -1 : sequence.name === sequenceName) {
                 return sequence;
             }
         }

@@ -13,7 +13,7 @@ CEP Extension for Adobe Premiere Pro 25.5+ that automatically renames template s
 
 ## 🎯 How it works
 
-The extension searches for a sequence named **"Nomme ta séquence ! 1080P25"** and renames it with the parent folder name of the project.
+The extension searches for the template name configured in the panel and renames matching sequences using the selected project folder name.
 
 **Example structure:**
 ```
@@ -74,17 +74,12 @@ The sequence will be renamed to: **"12 01 Project Name"**
 ## ⚙️ Configuration
 
 ### Template sequence name
-By default, the extension searches for: `"Nomme ta séquence ! 1080P25"`
+Enter the sequence name to find in the extension settings. By default, only sequences whose entire name matches are renamed.
 
-To change this name, edit the file `host/host.jsx` line 38:
-```javascript
-var templateName = "Your new name";
-```
+Enable **Replace part of sequence names** to replace the first occurrence of that text in every matching sequence. For example, with `Base` as the template name and `Project` as the folder name, `Base_1`, `Base_2`, and `Base_3` become `Project_1`, `Project_2`, and `Project_3`. Matching is case-sensitive.
 
 ### Folder structure
-The extension assumes the project is in a subfolder (e.g., `PROJECT/`) of the parent folder to use for renaming.
-
-If your structure is different, modify the logic in `extractParentFolderName()` in `host/host.jsx`.
+Set **Folders to go up** in the panel: `0` uses the project file's folder, `1` its parent, and so on.
 
 ## 🐛 Troubleshooting
 
@@ -98,7 +93,7 @@ If your structure is different, modify the logic in `extractParentFolderName()` 
 - The project must be saved at least once
 
 ### "Template sequence not found"
-- Check that the sequence name exactly matches `"Nomme ta séquence ! 1080P25"`
+- Check the template name entered in the panel and the partial replacement setting
 - Uppercase, spaces, and special characters must be identical
 
 ### "Cannot extract parent folder name"
@@ -107,7 +102,7 @@ If your structure is different, modify the logic in `extractParentFolderName()` 
 
 ## 📝 Notes
 
-- The extension only modifies the sequence with the exact template name
+- With partial replacement disabled, the extension only modifies sequences with the exact template name
 - If no sequence matches, nothing happens
 - Renaming is instant and cannot be undone (use Ctrl+Z in Premiere)
 - Compatible with Premiere Pro 25.5 and later versions

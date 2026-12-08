@@ -11,13 +11,15 @@
         "templatePlaceholder": "Enter sequence name...",
         "folderDepth": "Folders to go up:",
         "folderDepthHint": "0 = project folder",
-        "language": "Language:"
+        "language": "Language:",
+        "partialMatch": "Replace part of sequence names"
     },
     "messages": {
         "autoEnabled": "Auto mode enabled",
         "autoDisabled": "Auto mode disabled",
         "renamed": "Sequence renamed:",
-        "error": "Error:"
+        "error": "Error:",
+        "renamedCount": "sequences renamed"
     },
     "errors": {
         "noProject": "No project open",
