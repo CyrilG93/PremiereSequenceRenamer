@@ -3,7 +3,7 @@
  * This script runs in the ExtendScript context and has access to Premiere Pro API
  * 
  * @author AVSupport
- * @version 1.0.11
+ * @version 1.1.0
  */
 
 /**

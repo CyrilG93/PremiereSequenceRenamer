@@ -29,7 +29,7 @@ var DEFAULT_LANGUAGE = "en";  // English by default
 const GITHUB_REPO = 'CyrilG93/PremiereSequenceRenamer';
 const PRODUCT_PAGE_URL = 'https://www.cyrilplugin.com/extensions/sequence-renamer';
 const CEP_THEME_COLOR_CHANGED_EVENT = 'com.adobe.csxs.events.ThemeColorChanged';
-let CURRENT_VERSION = '1.0.11';
+let CURRENT_VERSION = '1.1.0';
 let premiereThemeListenerBound = false;
 
 // Current translations
@@ -155,8 +155,8 @@ function openExternalUrl(url) {
 
 // Keep the latest known public release available when GitHub is unreachable.
 var publicRelease = {
-    tag_name: 'v1.0.6',
-    body: '- The Windows installer works without administrator rights and reports errors clearly.\n- Fixed macOS installer line endings.'
+    tag_name: 'v1.1.0',
+    body: '- Choose the project file name or a folder name for sequence renaming.\n- Replace part of sequence names.\n- Updated header with access to release notes.'
 };
 var dismissedVersion = '';
 

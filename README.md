@@ -123,6 +123,7 @@ to your own creative output. Third-party components keep their own licences.
 See [LICENSE.txt](LICENSE.txt) for the full terms in English and French.
 
 ## Changelog
+- 1.1.0 - 2026-12-09 - Choose the project file or folder name when renaming sequences, replace part of sequence names, and view release notes from the updated header.
 - 1.0.6 - 2026-07-26 - The panel now follows Premiere Pro's interface colors. Windows installation works without administrator rights and reports errors clearly. Fixed macOS installer line endings for reliable installation.
 - 1.0.3 - Added update system implementation.
 - 1.0.2 - Added persistent settings that survive Premiere Pro version upgrades.
