@@ -10,19 +10,17 @@
 
 <body>
     <div class="container">
-        <!-- Language selector in top-right corner (normal mode only) -->
-        <div class="lang-selector">
-            <select id="languageSelect" class="lang-select">
-                <option value="en">🇬🇧</option>
-                <option value="fr">🇫🇷</option>
-            </select>
-        </div>
-
+        <!-- Keep product identity and controls together in the full panel header. -->
         <div class="full-view-only">
-            <h1 class="title">
-                <span data-i18n="appTitle">Sequence Renamer</span>
-                <span id="versionInfo" class="version-badge"></span>
-            </h1>
+            <header class="panel-header">
+                <div class="title-line"><h1 class="title" data-i18n="appTitle">Sequence Renamer</h1><button id="productLink" class="product-link" type="button">By cyrilplugin.com</button></div>
+                <div class="header-actions">
+                    <button id="versionInfo" class="version-badge" type="button"></button>
+                    <select id="languageSelect" class="lang-select" aria-label="Language">
+                        <option value="en">🇬🇧</option><option value="fr">🇫🇷</option>
+                    </select>
+                </div>
+            </header>
             <div id="updateBanner"></div>
         </div>
 
@@ -82,6 +80,14 @@
         <div id="statusMessage" class="status-message"></div>
     </div>
 
+    <!-- The announcement remains available even when the panel is compact. -->
+    <div id="releaseOverlay" class="release-overlay" hidden>
+        <div class="release-dialog" role="dialog" aria-modal="true" aria-labelledby="releaseTitle">
+            <h2 id="releaseTitle"></h2>
+            <div id="releaseBody" class="release-body"></div>
+            <button id="releaseClose" class="rename-button" type="button" data-i18n="release.close">Close</button>
+        </div>
+    </div>
     <script src="../host/CSInterface.js"></script>
     <script src="main.js"></script>
 </body>

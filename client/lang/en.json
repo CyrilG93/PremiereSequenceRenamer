@@ -30,5 +30,10 @@
         "extractFailed": "Unable to extract folder name",
         "sequenceNotFound": "Sequence not found",
         "generalError": "Error"
+    },
+    "release": {
+        "title": "What’s new",
+        "close": "Close",
+        "empty": "No release notes are available."
     }
 }

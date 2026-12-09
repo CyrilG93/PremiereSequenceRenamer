@@ -30,5 +30,10 @@
         "extractFailed": "Impossible d'extraire le nom du dossier",
         "sequenceNotFound": "Séquence non trouvée",
         "generalError": "Erreur"
+    },
+    "release": {
+        "title": "Nouveautés",
+        "close": "Fermer",
+        "empty": "Aucune note de version disponible."
     }
 }

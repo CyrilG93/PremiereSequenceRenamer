@@ -202,57 +202,16 @@ input:checked+.slider:before {
         gap: 16px;
     }
 
-    /* Language selector - top right corner */
-    .lang-selector {
-        display: block;
-        position: absolute;
-        top: 0;
-        right: 0;
-        z-index: 10;
-    }
-
-    .lang-select {
-        padding: 4px 8px;
-        background-color: var(--panel-surface);
-        border: 1px solid var(--panel-border);
-        border-radius: 4px;
-        color: var(--panel-text);
-        font-size: 16px;
-        cursor: pointer;
-        appearance: none;
-        -webkit-appearance: none;
-        -moz-appearance: none;
-    }
-
-    .lang-select:focus {
-        outline: none;
-        border-color: var(--panel-accent);
-    }
-
-    .lang-select option {
-        background-color: var(--panel-bg);
-        color: var(--panel-text);
-        font-size: 16px;
-    }
-
-    .title {
-        display: block !important;
-        font-size: 18px;
-        font-weight: 600;
-        color: var(--panel-text);
-        text-align: center;
-        margin: 0 0 4px 0;
-        padding-right: 40px;
-        /* Space for language selector */
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-    }
-
-    .full-view-only {
-        display: block;
-    }
+    /* Align the title and product link opposite the version and language. */
+    .panel-header, .title-line, .header-actions { display: flex; align-items: center; }
+    .panel-header { justify-content: space-between; gap: 8px; }
+    .title-line { gap: 6px; min-width: 0; flex-wrap: wrap; }
+    .header-actions { gap: 4px; flex-shrink: 0; }
+    .title { display: block; font-size: 16px; font-weight: 600; }
+    .product-link { border: 0; background: transparent; color: var(--panel-text-muted); font: inherit; font-size: 11px; cursor: pointer; }
+    .product-link:hover, .product-link:focus { color: var(--panel-text); text-decoration: underline; }
+    .lang-select { padding: 4px; background: var(--panel-surface); border: 1px solid var(--panel-border); border-radius: 4px; color: var(--panel-text); font-size: 14px; cursor: pointer; }
+    .full-view-only { display: block; }
 
     .compact-controls {
         flex-direction: column;
@@ -437,3 +396,11 @@ input:checked+.slider:before {
     color: var(--panel-text);
     outline: none;
 }
+
+/* Keep the release message readable in both compact and full panel sizes. */
+.release-overlay[hidden] { display: none; }
+.release-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(0, 0, 0, .7); }
+.release-dialog { width: 100%; max-width: 440px; max-height: 100%; overflow: auto; padding: 18px; background: var(--panel-surface); border: 1px solid var(--panel-border); border-radius: 6px; }
+.release-dialog h2 { font-size: 16px; margin-bottom: 12px; }
+.release-body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.5; margin-bottom: 16px; }
+.release-dialog .rename-button { width: 100%; }

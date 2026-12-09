@@ -27,9 +27,9 @@ var DEFAULT_LANGUAGE = "en";  // English by default
 
 // UPDATE SYSTEM CONSTANTS
 const GITHUB_REPO = 'CyrilG93/PremiereSequenceRenamer';
-const PRODUCT_PAGE_URL = 'https://www.cyrilplugin.com/sequence-renamer';
+const PRODUCT_PAGE_URL = 'https://www.cyrilplugin.com/extensions/sequence-renamer';
 const CEP_THEME_COLOR_CHANGED_EVENT = 'com.adobe.csxs.events.ThemeColorChanged';
-let CURRENT_VERSION = '1.0.8';
+let CURRENT_VERSION = '1.0.9';
 let premiereThemeListenerBound = false;
 
 // Current translations
@@ -153,21 +153,28 @@ function openExternalUrl(url) {
     }
 }
 
-// Make the version badge usable by mouse and keyboard without changing the compact layout.
-function bindVersionBadgeLink(versionBadge, localVersion) {
-    versionBadge.setAttribute('role', 'button');
-    versionBadge.setAttribute('tabindex', '0');
-    versionBadge.setAttribute('title', 'Open Sequence Renamer page');
-    versionBadge.setAttribute('aria-label', 'Open Sequence Renamer page for version ' + localVersion);
-    versionBadge.onclick = function () {
-        openExternalUrl(PRODUCT_PAGE_URL);
-    };
-    versionBadge.onkeydown = function (event) {
-        if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            openExternalUrl(PRODUCT_PAGE_URL);
-        }
-    };
+// Keep the latest known public release available when GitHub is unreachable.
+var publicRelease = {
+    tag_name: 'v1.0.6',
+    body: '- The Windows installer works without administrator rights and reports errors clearly.\n- Fixed macOS installer line endings.'
+};
+var dismissedVersion = '';
+
+// Show only the latest public release notes, using text to avoid interpreting remote HTML.
+function renderReleaseMessage() {
+    document.getElementById('releaseTitle').textContent = t('release.title') + ' · ' + publicRelease.tag_name;
+    document.getElementById('releaseBody').textContent = publicRelease.body || t('release.empty');
+}
+function openReleaseMessage() {
+    renderReleaseMessage();
+    document.getElementById('releaseOverlay').hidden = false;
+    document.getElementById('releaseClose').focus();
+}
+function closeReleaseMessage() {
+    document.getElementById('releaseOverlay').hidden = true;
+    dismissedVersion = CURRENT_VERSION;
+    saveSettings();
+    document.getElementById('versionInfo').focus();
 }
 
 /**
@@ -266,7 +273,11 @@ async function checkForUpdates() {
  * Handle the update response
  */
 function handleUpdateResponse(data, localVersion) {
-    if (!data || !data.tag_name) return;
+    if (!data || !data.tag_name || data.prerelease || data.draft) return;
+
+    // GitHub's latest endpoint excludes prereleases and drafts.
+    publicRelease = { tag_name: data.tag_name, body: data.body || '' };
+    if (!document.getElementById('releaseOverlay').hidden) renderReleaseMessage();
 
     const remoteVersion = data.tag_name.replace(/^v/, '');
 
@@ -320,11 +331,15 @@ function init() {
     const versionInfo = document.getElementById('versionInfo');
     if (versionInfo) {
         versionInfo.textContent = 'v' + CURRENT_VERSION;
-        bindVersionBadgeLink(versionInfo, CURRENT_VERSION);
+        versionInfo.addEventListener('click', openReleaseMessage);
     }
 
-    // Check for updates
-    checkForUpdates();
+    // Bind the product link and announcement before checking public releases.
+    document.getElementById('productLink').addEventListener('click', function () { openExternalUrl(PRODUCT_PAGE_URL); });
+    document.getElementById('releaseClose').addEventListener('click', closeReleaseMessage);
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !document.getElementById('releaseOverlay').hidden) closeReleaseMessage();
+    });
 
     // Load saved settings first (to get language preference)
     loadSettings();
@@ -333,6 +348,9 @@ function init() {
     // Load translations then update UI
     loadTranslations(currentLang, function () {
         applyTranslations();
+        // Display once per installed version and fetch the newest public release.
+        if (dismissedVersion !== CURRENT_VERSION) openReleaseMessage();
+        checkForUpdates();
 
         // Event listeners
         autoRenameToggle.addEventListener('change', onToggleChange);
@@ -522,6 +540,7 @@ function onLanguageChange() {
     var newLang = languageSelect.value;
     loadTranslations(newLang, function () {
         applyTranslations();
+        if (!document.getElementById('releaseOverlay').hidden) renderReleaseMessage();
         saveSettings();
     });
 }
@@ -617,6 +636,7 @@ function loadSettings() {
                 folderDepthInput.value = parsed.folderDepth !== undefined ? parsed.folderDepth : DEFAULT_FOLDER_DEPTH;
             }
             nameSourceSelect.value = parsed.nameSource === "project" ? "project" : "folder";
+            dismissedVersion = parsed.dismissedVersion || "";
             // Load language preference
             currentLang = parsed.language || DEFAULT_LANGUAGE;
 
@@ -628,6 +648,7 @@ function loadSettings() {
                     templateName: parsed.templateName,
                     folderDepth: parsed.folderDepth,
                     nameSource: nameSourceSelect.value,
+                    dismissedVersion: dismissedVersion,
                     language: currentLang
                 };
                 writeSettingsToFile(settingsToSave);
@@ -680,6 +701,7 @@ function saveSettings() {
             templateName: templateNameInput ? templateNameInput.value : DEFAULT_TEMPLATE_NAME,
             folderDepth: folderDepthInput ? parseInt(folderDepthInput.value, 10) : DEFAULT_FOLDER_DEPTH,
             nameSource: nameSourceSelect.value,
+            dismissedVersion: dismissedVersion,
             language: currentLang
         };
         // Save to persistent file
