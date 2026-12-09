@@ -29,7 +29,7 @@ var DEFAULT_LANGUAGE = "en";  // English by default
 const GITHUB_REPO = 'CyrilG93/PremiereSequenceRenamer';
 const PRODUCT_PAGE_URL = 'https://www.cyrilplugin.com/extensions/sequence-renamer';
 const CEP_THEME_COLOR_CHANGED_EVENT = 'com.adobe.csxs.events.ThemeColorChanged';
-let CURRENT_VERSION = '1.0.9';
+let CURRENT_VERSION = '1.0.10';
 let premiereThemeListenerBound = false;
 
 // Current translations
@@ -160,12 +160,25 @@ var publicRelease = {
 };
 var dismissedVersion = '';
 
+// Match the CSS full-panel breakpoint before showing an announcement.
+function isFullPanel() {
+    return window.matchMedia('(min-width: 250px) and (min-height: 150px)').matches;
+}
+
+// Show a pending announcement when the panel becomes large enough.
+function showPendingReleaseMessage() {
+    if (isFullPanel() && dismissedVersion !== CURRENT_VERSION && document.getElementById('releaseOverlay').hidden) {
+        openReleaseMessage();
+    }
+}
+
 // Show only the latest public release notes, using text to avoid interpreting remote HTML.
 function renderReleaseMessage() {
     document.getElementById('releaseTitle').textContent = t('release.title') + ' · ' + publicRelease.tag_name;
     document.getElementById('releaseBody').textContent = publicRelease.body || t('release.empty');
 }
 function openReleaseMessage() {
+    if (!isFullPanel()) return;
     renderReleaseMessage();
     document.getElementById('releaseOverlay').hidden = false;
     document.getElementById('releaseClose').focus();
@@ -338,7 +351,7 @@ function init() {
     document.getElementById('productLink').addEventListener('click', function () { openExternalUrl(PRODUCT_PAGE_URL); });
     document.getElementById('releaseClose').addEventListener('click', closeReleaseMessage);
     document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && !document.getElementById('releaseOverlay').hidden) closeReleaseMessage();
+        if (event.key === 'Escape' && isFullPanel() && !document.getElementById('releaseOverlay').hidden) closeReleaseMessage();
     });
 
     // Load saved settings first (to get language preference)
@@ -349,7 +362,8 @@ function init() {
     loadTranslations(currentLang, function () {
         applyTranslations();
         // Display once per installed version and fetch the newest public release.
-        if (dismissedVersion !== CURRENT_VERSION) openReleaseMessage();
+        showPendingReleaseMessage();
+        window.addEventListener('resize', showPendingReleaseMessage);
         checkForUpdates();
 
         // Event listeners

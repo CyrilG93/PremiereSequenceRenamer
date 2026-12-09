@@ -9,7 +9,7 @@ CEP Extension for Adobe Premiere Pro 25.5+ that automatically renames template s
 - ✅ **Preferences saved**: Toggle state is remembered
 - ✅ **Mac & Windows compatible**: Automatic handling of `/` and `\` paths
 - ✅ **Premiere theme colors**: Panel colors follow the current Premiere Pro appearance
-- ✅ **Release information**: Click the version badge to see the latest public release notes; the message also appears once when you open a new installed version.
+- ✅ **Release information**: Click the version badge to see the latest public release notes; the message also appears once for a new installed version when the panel is large enough.
 - ✅ **Product page**: Click **By cyrilplugin.com** in the header to open the product page.
 
 ## 🎯 How it works
