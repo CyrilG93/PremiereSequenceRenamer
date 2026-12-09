@@ -12,7 +12,10 @@
         "folderDepth": "Dossiers à remonter :",
         "folderDepthHint": "0 = dossier du projet",
         "language": "Langue :",
-        "partialMatch": "Remplacer une partie du nom des séquences"
+        "partialMatch": "Remplacer une partie du nom des séquences",
+        "nameSource": "Nom à utiliser :",
+        "sourceFolder": "Dossier du projet",
+        "sourceProject": "Fichier projet"
     },
     "messages": {
         "autoEnabled": "Mode automatique activé",

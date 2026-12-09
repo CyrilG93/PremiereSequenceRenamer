@@ -62,7 +62,15 @@
             <div class="setting-row">
                 <label for="partialMatchToggle"><input type="checkbox" id="partialMatchToggle"> <span data-i18n="settings.partialMatch">Replace part of sequence names</span></label>
             </div>
+            <!-- Choose the source used to name matching sequences. -->
             <div class="setting-row">
+                <label for="nameSource" data-i18n="settings.nameSource">Name source:</label>
+                <select id="nameSource">
+                    <option value="folder" data-i18n="settings.sourceFolder">Project folder</option>
+                    <option value="project" data-i18n="settings.sourceProject">Project file</option>
+                </select>
+            </div>
+            <div class="setting-row" id="folderDepthRow">
                 <label for="folderDepth" data-i18n="settings.folderDepth">Folders to go up:</label>
                 <div class="depth-input-container">
                     <input type="number" id="folderDepth" min="0" max="10" value="2">

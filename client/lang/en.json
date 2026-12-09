@@ -12,7 +12,10 @@
         "folderDepth": "Folders to go up:",
         "folderDepthHint": "0 = project folder",
         "language": "Language:",
-        "partialMatch": "Replace part of sequence names"
+        "partialMatch": "Replace part of sequence names",
+        "nameSource": "Name source:",
+        "sourceFolder": "Project folder",
+        "sourceProject": "Project file"
     },
     "messages": {
         "autoEnabled": "Auto mode enabled",

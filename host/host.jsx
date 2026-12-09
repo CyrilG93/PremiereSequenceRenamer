@@ -3,7 +3,7 @@
  * This script runs in the ExtendScript context and has access to Premiere Pro API
  * 
  * @author AVSupport
- * @version 1.0.7
+ * @version 1.0.8
  */
 
 /**
@@ -12,7 +12,7 @@
  * @param {number} folderDepth - Number of folders to go up from project file (0 = same folder, 1 = parent, etc.)
  * @returns {string} JSON string with success status and message
  */
-function SequenceRenamer_renameSequence(templateName, folderDepth, partialMatch) {
+function SequenceRenamer_renameSequence(templateName, folderDepth, partialMatch, nameSource) {
     try {
         // Validate template name
         if (!templateName || templateName === "") {
@@ -45,12 +45,14 @@ function SequenceRenamer_renameSequence(templateName, folderDepth, partialMatch)
             });
         }
 
-        // Extract parent folder name from project path
-        var parentFolderName = SequenceRenamer_extractParentFolderName(projectPath, folderDepth);
-        if (!parentFolderName) {
+        // Use the project filename without its extension or the selected folder.
+        var replacementName = nameSource === "project"
+            ? projectPath.split(/[\\\/]/).pop().replace(/\.prproj$/i, "")
+            : SequenceRenamer_extractParentFolderName(projectPath, folderDepth);
+        if (!replacementName) {
             return JSON.stringify({
                 success: false,
-                error: "Unable to extract folder name (depth: " + folderDepth + ")"
+                error: nameSource === "project" ? "Unable to extract project name" : "Unable to extract folder name (depth: " + folderDepth + ")"
             });
         }
 
@@ -64,8 +66,8 @@ function SequenceRenamer_renameSequence(templateName, folderDepth, partialMatch)
             var position = oldName.indexOf(templateName);
             if (partialMatch ? position !== -1 : oldName === templateName) {
                 var newName = partialMatch
-                    ? oldName.substring(0, position) + parentFolderName + oldName.substring(position + templateName.length)
-                    : parentFolderName;
+                    ? oldName.substring(0, position) + replacementName + oldName.substring(position + templateName.length)
+                    : replacementName;
                 if (newName !== oldName) {
                     sequence.name = newName;
                     lastName = newName;

@@ -13,6 +13,7 @@ var renameBtn;
 var statusMessage;
 var templateNameInput;
 var folderDepthInput;
+var nameSourceSelect;
 var partialMatchToggle;
 var languageSelect;
 
@@ -28,7 +29,7 @@ var DEFAULT_LANGUAGE = "en";  // English by default
 const GITHUB_REPO = 'CyrilG93/PremiereSequenceRenamer';
 const PRODUCT_PAGE_URL = 'https://www.cyrilplugin.com/sequence-renamer';
 const CEP_THEME_COLOR_CHANGED_EVENT = 'com.adobe.csxs.events.ThemeColorChanged';
-let CURRENT_VERSION = '1.0.7';
+let CURRENT_VERSION = '1.0.8';
 let premiereThemeListenerBound = false;
 
 // Current translations
@@ -311,6 +312,7 @@ function init() {
     statusMessage = document.getElementById('statusMessage');
     templateNameInput = document.getElementById('templateName');
     folderDepthInput = document.getElementById('folderDepth');
+    nameSourceSelect = document.getElementById('nameSource');
     partialMatchToggle = document.getElementById('partialMatchToggle');
     languageSelect = document.getElementById('languageSelect');
 
@@ -326,6 +328,7 @@ function init() {
 
     // Load saved settings first (to get language preference)
     loadSettings();
+    updateNameSourceVisibility();
 
     // Load translations then update UI
     loadTranslations(currentLang, function () {
@@ -344,6 +347,12 @@ function init() {
             folderDepthInput.addEventListener('change', saveSettings);
             folderDepthInput.addEventListener('blur', saveSettings);
         }
+        // Save the selected source and refresh automatic matching.
+        nameSourceSelect.addEventListener('change', function () {
+            updateNameSourceVisibility();
+            saveSettings();
+            if (autoRenameToggle.checked) startMonitoring();
+        });
         // Recheck matching sequences when the matching mode changes.
         partialMatchToggle.addEventListener('change', function () {
             saveSettings();
@@ -607,6 +616,7 @@ function loadSettings() {
             if (folderDepthInput) {
                 folderDepthInput.value = parsed.folderDepth !== undefined ? parsed.folderDepth : DEFAULT_FOLDER_DEPTH;
             }
+            nameSourceSelect.value = parsed.nameSource === "project" ? "project" : "folder";
             // Load language preference
             currentLang = parsed.language || DEFAULT_LANGUAGE;
 
@@ -617,6 +627,7 @@ function loadSettings() {
                     partialMatch: parsed.partialMatch === true,
                     templateName: parsed.templateName,
                     folderDepth: parsed.folderDepth,
+                    nameSource: nameSourceSelect.value,
                     language: currentLang
                 };
                 writeSettingsToFile(settingsToSave);
@@ -637,6 +648,7 @@ function loadSettings() {
                 partialMatch: false,
                 templateName: DEFAULT_TEMPLATE_NAME,
                 folderDepth: DEFAULT_FOLDER_DEPTH,
+                nameSource: "folder",
                 language: currentLang
             };
             writeSettingsToFile(defaultSettings);
@@ -652,6 +664,11 @@ function loadSettings() {
     }
 }
 
+// Hide the folder depth while preserving its value for the folder mode.
+function updateNameSourceVisibility() {
+    document.getElementById('folderDepthRow').style.display = nameSourceSelect.value === 'project' ? 'none' : '';
+}
+
 /**
  * Save settings to localStorage
  */
@@ -662,6 +679,7 @@ function saveSettings() {
             partialMatch: partialMatchToggle.checked,
             templateName: templateNameInput ? templateNameInput.value : DEFAULT_TEMPLATE_NAME,
             folderDepth: folderDepthInput ? parseInt(folderDepthInput.value, 10) : DEFAULT_FOLDER_DEPTH,
+            nameSource: nameSourceSelect.value,
             language: currentLang
         };
         // Save to persistent file
@@ -681,7 +699,8 @@ function getCurrentSettings() {
     return {
         partialMatch: partialMatchToggle.checked,
         templateName: templateNameInput ? templateNameInput.value : DEFAULT_TEMPLATE_NAME,
-        folderDepth: folderDepthInput ? parseInt(folderDepthInput.value, 10) : DEFAULT_FOLDER_DEPTH
+        folderDepth: folderDepthInput ? parseInt(folderDepthInput.value, 10) : DEFAULT_FOLDER_DEPTH,
+        nameSource: nameSourceSelect.value
     };
 }
 
@@ -734,7 +753,7 @@ function executeRename(isAutoMode) {
 
     // Build script call with parameters
     var scriptCall = 'SequenceRenamer_renameSequence(' +
-        JSON.stringify(settings.templateName) + ', ' + settings.folderDepth + ', ' + settings.partialMatch + ')';
+        JSON.stringify(settings.templateName) + ', ' + settings.folderDepth + ', ' + settings.partialMatch + ', ' + JSON.stringify(settings.nameSource) + ')';
 
     // Call ExtendScript function with parameters
     csInterface.evalScript(scriptCall, function (result) {

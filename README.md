@@ -1,6 +1,6 @@
 # Sequence Renamer - Premiere Pro Extension
 
-CEP Extension for Adobe Premiere Pro 25.5+ that automatically renames template sequences based on the parent folder name of the project.
+CEP Extension for Adobe Premiere Pro 25.5+ that automatically renames template sequences based on the project folder or project file name.
 
 ## 📋 Features
 
@@ -78,8 +78,11 @@ Enter the sequence name to find in the extension settings. By default, only sequ
 
 Enable **Replace part of sequence names** to replace the first occurrence of that text in every matching sequence. For example, with `Base` as the template name and `Project` as the folder name, `Base_1`, `Base_2`, and `Base_3` become `Project_1`, `Project_2`, and `Project_3`. Matching is case-sensitive.
 
+### Name source
+Choose **Project folder** (the default) or **Project file** in the settings. Project file mode uses the `.prproj` filename without its extension. The choice applies to both automatic and manual renaming. Save the project before renaming.
+
 ### Folder structure
-Set **Folders to go up** in the panel: `0` uses the project file's folder, `1` its parent, and so on.
+When **Project folder** is selected, set **Folders to go up** in the panel: `0` uses the project file's folder, `1` its parent, and so on.
 
 ## 🐛 Troubleshooting
 
